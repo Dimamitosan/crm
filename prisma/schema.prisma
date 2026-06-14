@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Store {
+  id        Int      @id @default(autoincrement())
+  name      String
+  createdAt DateTime @default(now())
+
+  users     User[]
+  clients   Client[]
+  items     Item[]
+  statuses  Status[]
+  orders    Order[]
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String
+  createdAt    DateTime @default(now())
+
+  storeId      Int
+  store        Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  orders       Order[]
+}
+
+model Client {
+  id        Int      @id @default(autoincrement())
+  name      String
+  phone     String?
+  comment   String?
+  createdAt DateTime @default(now())
+
+  storeId   Int
+  store     Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  orders    Order[]
+}
+
+model Item {
+  id          Int      @id @default(autoincrement())
+  name        String
+  type        String
+  description String?
+  price       Decimal  @db.Decimal(10, 2)
+  createdAt   DateTime @default(now())
+
+  storeId     Int
+  store       Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  orderItems  OrderItem[]
+}
+
+model Status {
+  id       Int    @id @default(autoincrement())
+  name     String
+
+  storeId  Int
+  store    Store  @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  orders   Order[]
+}
+
+model Order {
+  id               Int      @id @default(autoincrement())
+  storeOrderNumber Int      @default(0)
+  totalAmount      Decimal  @db.Decimal(10, 2)
+  comment          String?
+  createdAt        DateTime @default(now())
+
+  clientId    Int
+  client      Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  statusId    Int
+  status      Status   @relation(fields: [statusId], references: [id], onDelete: Cascade)
+
+  storeId     Int
+  store       Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  orderItems  OrderItem[]
+}
+
+model OrderItem {
+  id       Int     @id @default(autoincrement())
+  quantity Int
+  price    Decimal @db.Decimal(10, 2)
+  amount   Decimal @db.Decimal(10, 2)
+
+  orderId  Int
+  order    Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  itemId   Int
+  item     Item    @relation(fields: [itemId], references: [id], onDelete: Cascade)
+}
